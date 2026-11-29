@@ -24,7 +24,7 @@ dependencies:
 - r-base=4.5.2
 - r-reticulate=1.45.0
 - rachis-cli=2027.1.0.dev0+3.g546881c
-- rachis=2027.1.0.dev0+26.gb2d8bc7
+- rachis=2027.1.0.dev0+28.g0b22992
 - rnanorm=2.1.0
 - scikit-bio=0.7.2
 - scikit-learn=1.7.1

@@ -40,7 +40,7 @@ dependencies:
 - q2-deblur=2027.1.0.dev0
 - q2-demux=2027.1.0.dev0
 - q2-diversity-lib=2027.1.0.dev0+1.g07f405c
-- q2-diversity=2027.1.0.dev0+2.gdf755eb
+- q2-diversity=2027.1.0.dev0+3.g61798c4
 - q2-emperor=2027.1.0.dev0
 - q2-fastp=2027.1.0.dev0
 - q2-feature-classifier=2027.1.0.dev0
@@ -68,7 +68,7 @@ dependencies:
 - r-svglite=2.2.2
 - r-vegan=2.7_3
 - rachis-cli=2027.1.0.dev0+3.g546881c
-- rachis=2027.1.0.dev0+26.gb2d8bc7
+- rachis=2027.1.0.dev0+28.g0b22992
 - rescript=2027.1.0.dev0+2.g84a6369
 - rnanorm=2.1.0
 - rpy2=3.6.4

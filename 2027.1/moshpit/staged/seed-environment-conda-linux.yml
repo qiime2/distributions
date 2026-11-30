@@ -65,7 +65,7 @@ dependencies:
 - q2-sapienns=2027.1.0.dev0
 - q2-sourmash=2027.1.0.dev0
 - q2-taxa=2027.1.0.dev0
-- q2-types=2027.1.0.dev0+1.g9cc49b9
+- q2-types=2027.1.0.dev0+2.g2f06934
 - q2-vizard=2027.1.0.dev0
 - q2-vsearch=2026.4.0.dev0
 - q2templates=2027.1.0.dev0
@@ -75,7 +75,7 @@ dependencies:
 - r-reticulate=1.45.0
 - r-vegan=2.6_8
 - rachis-cli=2027.1.0.dev0+3.g546881c
-- rachis=2027.1.0.dev0+26.gb2d8bc7
+- rachis=2027.1.0.dev0+28.g0b22992
 - rescript=2027.1.0.dev0+2.g84a6369
 - rnanorm=2.1.0
 - rpy2=3.5.11

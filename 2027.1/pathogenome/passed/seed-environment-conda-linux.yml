@@ -26,14 +26,14 @@ dependencies:
 - q2-metadata=2027.1.0.dev0
 - q2-mystery-stew=2027.1.0.dev0
 - q2-rgi=2027.1.0.dev0
-- q2-types=2027.1.0.dev0+1.g9cc49b9
+- q2-types=2027.1.0.dev0+2.g2f06934
 - q2-viromics=2027.1.0.dev0
 - q2-vizard=2027.1.0.dev0
 - q2templates=2027.1.0.dev0
 - qiime2=2027.1.0.dev0
 - r-reticulate=1.45.0
 - rachis-cli=2027.1.0.dev0+3.g546881c
-- rachis=2027.1.0.dev0+26.gb2d8bc7
+- rachis=2027.1.0.dev0+28.g0b22992
 - rgi=6.0.8
 - rnanorm=2.1.0
 - scikit-bio=0.7.2
@@ -48,4 +48,3 @@ dependencies:
 extras:
   variant_override:
     qiime2_epoch: '2027.1'
-# modified: 2026-11-30

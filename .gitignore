@@ -208,3 +208,7 @@ tags
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/vim,macos,visualstudiocode,python
+
+# weekly-trial-report local drafts
+weekly-trial-bundle.json
+weekly-trial-report.md

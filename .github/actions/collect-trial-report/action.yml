@@ -1,0 +1,43 @@
+name: 'Collect weekly trial report'
+description: >-
+  Gathers the facts behind the weekly (cron) distro trials (cron jobs, trial
+  attempts, failing jobs + log excerpts, env comparisons) into one JSON
+  bundle for the weekly-trial-report skill. Read-only. Must run in a
+  checkout of distributions (dev, full history). GH_TOKEN must be set as an
+  env var on the step (not an input; inputs are echoed to the log).
+inputs:
+  output:
+    description: Path of the JSON bundle to write.
+    required: true
+  date:
+    description: Cron date (YYYY-MM-DD, a Sunday). Defaults to the most recent Sunday (UTC).
+    required: false
+    default: ''
+  ref:
+    description: >-
+      Git ref to read history from. Comparisons use the last commit on it
+      before each cron run started ("current" = what the cron saw).
+    required: false
+    default: 'HEAD'
+outputs:
+  bundle:
+    value: ${{ steps.collect-trial-report.outputs.bundle }}
+  has-findings:
+    description: "'true' if anything other than a clean first-attempt pass was found."
+    value: ${{ steps.collect-trial-report.outputs.has-findings }}
+  date:
+    value: ${{ steps.collect-trial-report.outputs.date }}
+runs:
+  using: composite
+  steps:
+    - id: 'setup-path'
+      shell: bash
+      run: echo "${{ github.action_path }}/bin/" >> $GITHUB_PATH
+    - id: 'collect-trial-report'
+      shell: bash
+      env:
+        PYTHONPATH: "${{ github.action_path }}/../src/"
+      run: |
+        cat <<EOF | collect-trial-report.py
+        ${{ toJSON(inputs) }}
+        EOF

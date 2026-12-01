@@ -1,0 +1,165 @@
+name: weekly-trial-report
+
+# Monday-morning report on the Sunday cron trials (cron-prepare-linux/osx).
+#
+#   collect  -> deterministic facts bundle (.github/actions/collect-trial-report)
+#   diagnose -> Claude, following .claude/skills/weekly-trial-report; it only
+#               writes two files (report + tracking yml) and has no GitHub
+#               write access of its own
+#   publish  -> plain shell: issue + tracking PR, as q2d2 (BOT_PAT)
+#
+# Nothing is opened on weeks where every trial passed on the first attempt.
+# Weeks with only flakes get the tracking PR alone, unless a flake has now
+# occurred in more than 3 weeks; then it's listed in a report issue too.
+
+on:
+  schedule:
+    - cron: 0 5 * * MON
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Cron date to report on (YYYY-MM-DD, a Sunday). Empty = most recent Sunday.
+        required: false
+        default: ''
+      upstream_check:
+        description: Also search upstream (issues/releases) for medium/high-confidence causes.
+        type: boolean
+        default: false
+      publish:
+        description: Open the issue and tracking PR. Off = artifacts only (dry run).
+        type: boolean
+        default: true
+
+concurrency:
+  group: weekly-trial-report
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      UPSTREAM_CHECK: ${{ inputs.upstream_check || false }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+          # persisted for the tracking-branch push (as q2d2)
+          token: ${{ secrets.BOT_PAT }}
+
+      - name: collect
+        id: collect
+        uses: ./.github/actions/collect-trial-report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          # inside the workspace so Claude can read it; never committed
+          output: weekly-trial-bundle.json
+          date: ${{ inputs.date }}
+
+      - name: diagnose
+        if: ${{ steps.collect.outputs.has-findings == 'true' }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Follow .claude/skills/weekly-trial-report/SKILL.md exactly.
+            The bundle is at ${{ steps.collect.outputs.bundle }}.
+            Cron date: ${{ steps.collect.outputs.date }}.
+            UPSTREAM_CHECK=${{ env.UPSTREAM_CHECK }}.
+            Update trial-failure-tracking.yml, then write weekly-trial-report.md
+            only if the skill's Step 5 says there is something to report
+            (both in the repository root). Do not do anything else.
+          # file tools only (plus web lookups when upstream_check is on);
+          # no Bash, so nothing in a CI log can make it run or post anything
+          claude_args: >-
+            --max-turns 60
+            --allowedTools "Read,Write,Edit,Glob,Grep${{ env.UPSTREAM_CHECK == 'true' && ',WebSearch,WebFetch' || '' }}"
+
+      - name: upload report files
+        if: ${{ always() && steps.collect.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-trial-report-${{ steps.collect.outputs.date }}
+          path: |
+            ${{ steps.collect.outputs.bundle }}
+            weekly-trial-report.md
+            trial-failure-tracking.yml
+          if-no-files-found: warn
+
+      - name: publish
+        if: ${{ steps.collect.outputs.has-findings == 'true' && (github.event_name == 'schedule' || inputs.publish) }}
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          GH_REPO: ${{ github.repository }}
+          DATE: ${{ steps.collect.outputs.date }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # The skill writes the report only when there's something to
+          # report; a week of non-recurring flakes gets the tracking PR alone.
+          issue=""
+          if [ -s weekly-trial-report.md ]; then
+            title="Weekly trial report: $DATE"
+            if gh issue list --state all --search "\"$title\" in:title" --json title \
+                --jq '.[].title' | grep -qxF "$title"; then
+              echo "::error::An issue titled '$title' already exists; not opening another."
+              exit 1
+            fi
+            sed -i "s|__RUN_URL__|$RUN_URL|g" weekly-trial-report.md
+            issue_url=$(gh issue create --title "$title" --body-file weekly-trial-report.md)
+            issue=${issue_url##*/}
+            echo "Opened $issue_url"
+            ref="#$issue (weekly trial report, cron date $DATE)"
+          else
+            echo "No report this week (only non-recurring flakes); tracking PR only."
+            ref="cron date $DATE (no report issue: only non-recurring flakes)"
+          fi
+
+          if git diff --quiet -- trial-failure-tracking.yml; then
+            echo "Tracking file unchanged; no tracking PR."
+            if [ -n "$issue" ]; then
+              sed -i "s|#__TRACKING_PR__|(no change)|g" weekly-trial-report.md
+            fi
+          else
+            if grep -q "__ISSUE_NUMBER__" trial-failure-tracking.yml && [ -z "$issue" ]; then
+              echo "::error::trial-failure-tracking.yml references __ISSUE_NUMBER__ but no report was written"
+              exit 1
+            fi
+            sed -i "s|__ISSUE_NUMBER__|$issue|g" trial-failure-tracking.yml
+            branch="trial-tracking/$DATE"
+            git config user.name q2d2
+            git config user.email q2d2.noreply@gmail.com
+            git switch -c "$branch"
+            git add trial-failure-tracking.yml
+            git commit -m "MAINT: weekly trial tracking $DATE"
+            git push origin "$branch"
+
+            cat > pr-body.md <<EOF
+          # Description
+          Tracking update for $ref.
+
+          # AI Disclosure
+          - [ ] NO AI USED.
+          - [x] AI USED.
+
+          # AI Usage Details
+          Generated by the \`weekly-trial-report\` workflow ($RUN_URL): Claude
+          updated \`trial-failure-tracking.yml\` from the collected trial data.
+          EOF
+            pr_url=$(gh pr create --base dev --head "$branch" \
+              --title "[trial tracking] $DATE" --body-file pr-body.md)
+            echo "Opened $pr_url"
+            if [ -n "$issue" ]; then
+              sed -i "s|__TRACKING_PR__|${pr_url##*/}|g" weekly-trial-report.md
+            fi
+          fi
+          if [ -n "$issue" ]; then
+            gh issue edit "$issue" --body-file weekly-trial-report.md
+          fi

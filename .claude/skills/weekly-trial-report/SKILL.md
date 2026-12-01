@@ -57,7 +57,10 @@ posted. You write files only; nothing in this skill writes to GitHub.
    `status`, `cron`, `pr`, `trial_run`, `attempts[]` (each with
    `failed_jobs[]`, `stage_conclusions`, `triggered_by`), `newer_runs`,
    `comparison_a`, `comparison_b`. Top level: `date`, `epoch`, `cron_runs`,
-   `other_cron_failures`, `summary`.
+   `other_cron_failures`, `summary`, and `distros`: every distro in
+   `data.yaml` with the platforms it has a passed env for, each with its
+   `status` (and `trial_url` when a trial ran), already in report order.
+   `trials[]` is in the same order.
 2. `trial-failure-tracking.yml` at the repo root (schema below).
 3. `.github/workflows/cron-prepare-linux.yaml` and `cron-prepare-osx.yaml`,
    for the distro job order. Distro jobs are chained with `needs:`, so a
@@ -145,18 +148,8 @@ a seed-only Prepare- trial pinning it would settle this").
 
 One concrete next step per failure, proportional to confidence: high →
 specific fix; medium → the experiment that discriminates between candidates;
-low/unknown → what to look at next. When the fix is a pin or dependency
-change, add a handoff block for the `paired-trials` skill:
-
-```
-paired-trials handoff
-mode: dependency
-paired-description: <kebab-case slug, e.g. pin-unifrac-binaries-1-5>
-distros/platforms: <qiime2 linux-64, ...: every affected row, not just the failing one>
-change: <package> <from> -> <to> (pin | unpin | add | remove)
-plugin PRs: <none | org/repo#N>
-why: <one line, with the confidence level>
-```
+low/unknown → what to look at next. Write it as prose; don't add
+handoff blocks or other machine-oriented input for other skills.
 
 ### Upstream check (opt-in)
 
@@ -222,11 +215,27 @@ Title, exactly (Liz searches past reports by it):
 Body:
 
 ~~~markdown
-**Epoch:** <epoch> · **Cron:** [linux](<url>) <conclusion> · [osx](<url>) <conclusion>
-**Summary:** <n> failure(s), <n> possible flake(s) (<m> recurring), <n> not tested, <n> cancelled, <n> in progress, <n> passed
+# Summary
 
-## Failures
-### <distro> <platform>: <stage> / <target>
+Current dev cycle epoch: <epoch>
+Cron: [linux](<url>) <conclusion> · [osx](<url>) <conclusion>
+
+Trial statuses:
+
+* <distro>
+   * <platform>: <status>
+   * ...
+* ...
+
+# Failures
+
+## <distro> <platform>: <stage> / <target>
+
+```text
+<trimmed log excerpt from the final attempt>
+```
+
+<one or two sentences: what failed, with a link to the [failing job](<job url>)>
 Trial: [run](<url>) (<attempts> attempts) · PR: #<n> · Last weekly success: <cron_date> (<weeks> week(s) ago)
 **Likely cause** (<High|Medium|Low|Unknown> confidence): <one or two sentences>
 **Evidence**
@@ -234,34 +243,51 @@ Trial: [run](<url>) (<attempts> attempts) · PR: #<n> · Last weekly success: <c
 - ...
 **Unknowns:** <...>
 **Suggested fix:** <...>
-<details><summary>Log excerpt (attempt N)</summary>
 
-```text
-<trimmed excerpt>
-```
-</details>
-
-<paired-trials handoff block, if applicable>
-
-## Not tested
+# Not tested
 - <distro> <platform>: blocked by <distro> failing in [cron](<url>); last weekly success <date> (<weeks> week(s) ago)
 
-## Recurring flakes
+# Recurring flakes
 <!-- only flakes this week with weeks_seen > 3; others are in the tracking PR only -->
 - <distro> <platform>: [<job>](<url>) failed in attempt N (<one-line error>), passed on retry. Seen in <weeks_seen> weeks since <first_seen> (<seen dates>).
 
-## Cancelled / in progress / cron problems
+# Cancelled / in progress / cron problems
 - ...
 
-## Tracking
+# Tracking
 Tracking file update: #__TRACKING_PR__
+
 ---
 _This report was generated automatically by Claude from the `weekly-trial-report` workflow ([run](__RUN_URL__)). Verify before acting._
 ~~~
 
-Omit empty sections. Keep excerpts trimmed to the lines that matter. Use
-`<details>` so the issue stays scannable. Link everything: trial runs, failing
-jobs, PRs, commits.
+**Trial statuses**: one bullet per entry in the bundle's `distros`, in that
+order, with one sub-bullet per platform. Never hard-code the list: distros
+and platforms change between epochs. Write the status as:
+
+| bundle status | write |
+|---|---|
+| `passed` | passed |
+| `failure`, `failure-inconsistent` | failed ([trial](<trial_url>)) |
+| `failure-not-retried` | failed, not retried ([trial](<trial_url>)) |
+| `flake` | passed on retry, possible flake ([trial](<trial_url>)) |
+| `skipped-in-cron` | not tested (blocked by <distro>) |
+| `cancelled` | cancelled ([trial](<trial_url>)) |
+| `in-progress` | in progress ([trial](<trial_url>)) |
+| `no-pr` / `no-trial-run` | cron problem: no PR / no trial run |
+| `not-scheduled` | not scheduled this week |
+
+**Failures**: one `##` section per failed job, ordered by distro (the
+`distros` order), then platform, then stage in pipeline order: `prepare`,
+`build-generation`, `build-metapackage`, `test-metapackage`,
+`upload-builds`; ties by target name. Each section starts with the log
+excerpt from the final attempt, trimmed to the lines that show the error,
+then the one-line description linking the failing job, then the rest. If
+the failure point moved between attempts (`failure-inconsistent`), say so
+in the description and give each attempt's job a section of its own.
+
+Omit empty sections. Link everything: trial runs, failing jobs, PRs,
+commits.
 
 ## Finish
 

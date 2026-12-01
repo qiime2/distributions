@@ -64,6 +64,7 @@ SEED_FILES = {
     "osx-64": "seed-environment-conda-osx.yml",
     "osx-arm64": "seed-environment-conda-osx.yml",
 }
+PLATFORMS = ["linux-64", "osx-64", "osx-arm64"]   # report order
 FAILED = {"failure", "timed_out", "startup_failure"}
 # per-attempt job listings 502 at per_page=100 (the step payload is large)
 PER_PAGE = 30
@@ -188,6 +189,18 @@ def git_show(ref, path):
         return git("show", f"{ref}:{path}")
     except subprocess.CalledProcessError:
         return None
+
+
+def supported_platforms(epoch, distro, ref):
+    """Platforms with a passed env for the distro at ``ref``, in report order.
+
+    Same rule as the detect-platforms action, so the report follows the
+    repo: a new distro or platform shows up once its passed env exists.
+    """
+    listing = git("ls-tree", "--name-only", ref, f"{epoch}/{distro}/passed/")
+    names = {os.path.basename(n) for n in listing.split()}
+    return [p for p in PLATFORMS
+            if f"rachis-{distro}-{p}-conda.yml" in names]
 
 
 def clean_log(raw):
@@ -493,7 +506,19 @@ def main(output, date="", ref="HEAD"):
                          "created": f">={date.isoformat()}"}, limit=600)
     trial_runs = [r for r in since if r["name"] in TRIAL_WORKFLOWS]
 
-    for (distro, platform), cron in sorted(entries.items()):
+    # what the report covers: data.yaml distros, each with the platforms it
+    # has a passed env for (as the cron saw dev)
+    as_of_any = next((r["as_of_sha"] for r in report["cron_runs"].values()
+                      if r), git("rev-parse", ref).strip())
+    supported = {d: supported_platforms(epoch, d, as_of_any) for d in distros}
+    # a distro skipped wholesale in the osx cron is expanded to every osx
+    # platform; drop the ones it doesn't support
+    entries = {k: v for k, v in entries.items() if k[1] in supported[k[0]]}
+
+    def order(key):
+        return distros.index(key[0]), PLATFORMS.index(key[1])
+
+    for (distro, platform), cron in sorted(entries.items(), key=lambda kv: order(kv[0])):
         branch = f"Prepare-{platform}-{epoch}/{distro}/{date.isoformat()}"
         as_of = cron.pop("as_of_sha")
         entry = {"distro": distro, "platform": platform, "branch": branch,
@@ -556,6 +581,23 @@ def main(output, date="", ref="HEAD"):
                 "available": True, "artifact_url": art["url"],
                 "diff_vs_passed_head": diff_envs(strip_builds(head_env),
                                                  strip_builds(parse_env(solved)))}
+
+    # one row per supported distro/platform, in data.yaml then platform
+    # order, for the report's summary; no cron entry = not scheduled
+    by_key = {(t["distro"], t["platform"]): t for t in report["trials"]}
+    report["distros"] = []
+    for distro in distros:
+        if not supported[distro]:
+            continue
+        rows = []
+        for platform in supported[distro]:
+            trial = by_key.get((distro, platform))
+            row = {"platform": platform,
+                   "status": trial["status"] if trial else "not-scheduled"}
+            if trial and trial.get("trial_run"):
+                row["trial_url"] = trial["trial_run"]["url"]
+            rows.append(row)
+        report["distros"].append({"distro": distro, "platforms": rows})
 
     statuses = [t["status"] for t in report["trials"]]
     report["summary"] = {s: statuses.count(s) for s in sorted(set(statuses))}

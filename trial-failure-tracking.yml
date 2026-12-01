@@ -1,4 +1,43 @@
 # Weekly trial failure / flake tracking.
 # Maintained by the weekly-trial-report workflow (see
 # .claude/skills/weekly-trial-report/SKILL.md for the schema); hand edits welcome.
-entries: []
+entries:
+  - id: qiime2-linux-64-q2-diversity-test_beta_weighted
+    kind: failure
+    distro: qiime2
+    platform: linux-64
+    job: test-metapackage / q2-diversity
+    signature: "test_beta.py::BetaDiversityTests::test_beta_weighted AssertionError (weighted_unifrac almost-equal to 7 decimals, 0.69144845 vs 0.69144829)"
+    first_seen: 2026-11-29
+    last_seen: 2026-11-29
+    seen: [2026-11-29]
+    weeks_seen: 1
+    status: open
+    likely_cause: "unifrac-binaries 1.5.1 -> 1.7 (high)"
+    reports: [1933]
+  - id: moshpit-linux-64-not-tested
+    kind: not-tested
+    distro: moshpit
+    platform: linux-64
+    job: cron chain (blocked by qiime2)
+    signature: "skipped-in-cron: blocked by qiime2 failing in cron-prepare-linux"
+    first_seen: 2026-11-29
+    last_seen: 2026-11-29
+    seen: [2026-11-29]
+    weeks_seen: 1
+    status: open
+    likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
+    reports: [1933]
+  - id: pathogenome-linux-64-not-tested
+    kind: not-tested
+    distro: pathogenome
+    platform: linux-64
+    job: cron chain (blocked by qiime2)
+    signature: "skipped-in-cron: blocked by qiime2 failing in cron-prepare-linux"
+    first_seen: 2026-11-29
+    last_seen: 2026-11-29
+    seen: [2026-11-29]
+    weeks_seen: 1
+    status: open
+    likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
+    reports: [1933]

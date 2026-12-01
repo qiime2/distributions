@@ -3,9 +3,9 @@ name: weekly-trial-report
 # Monday-morning report on the Sunday cron trials (cron-prepare-linux/osx).
 #
 #   collect  -> deterministic facts bundle (.github/actions/collect-trial-report)
-#   diagnose -> Claude, following .claude/skills/weekly-trial-report; it only
-#               writes two files (report + tracking yml) and has no GitHub
-#               write access of its own
+#   diagnose -> Claude Code CLI (headless, CLAUDE_CODE_OAUTH_TOKEN), following
+#               .claude/skills/weekly-trial-report; it only writes two files
+#               (report + tracking yml) and has no GitHub access of its own
 #   publish  -> plain shell: issue + tracking PR, as q2d2 (BOT_PAT)
 #
 # Nothing is opened on weeks where every trial passed on the first attempt.
@@ -64,11 +64,15 @@ jobs:
 
       - name: diagnose
         if: ${{ steps.collect.outputs.has-findings == 'true' }}
-        uses: anthropics/claude-code-action@v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ github.token }}
-          prompt: |
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_VERSION: 2.1.333
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+          # file tools only (plus web lookups when upstream_check is on);
+          # no Bash, so nothing in a CI log can make it run or post anything.
+          # In -p mode any tool not allowed here is denied.
+          ALLOWED_TOOLS: Read,Write,Edit,Glob,Grep${{ env.UPSTREAM_CHECK == 'true' && ',WebSearch,WebFetch' || '' }}
+          PROMPT: |
             Follow .claude/skills/weekly-trial-report/SKILL.md exactly.
             The bundle is at ${{ steps.collect.outputs.bundle }}.
             Cron date: ${{ steps.collect.outputs.date }}.
@@ -76,11 +80,14 @@ jobs:
             Update trial-failure-tracking.yml, then write weekly-trial-report.md
             only if the skill's Step 5 says there is something to report
             (both in the repository root). Do not do anything else.
-          # file tools only (plus web lookups when upstream_check is on);
-          # no Bash, so nothing in a CI log can make it run or post anything
-          claude_args: >-
-            --max-turns 60
-            --allowedTools "Read,Write,Edit,Glob,Grep${{ env.UPSTREAM_CHECK == 'true' && ',WebSearch,WebFetch' || '' }}"
+        run: |
+          set -euo pipefail
+          npm install --global --no-fund --no-audit "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude --version
+          claude -p "$PROMPT" \
+            --max-turns 60 \
+            --allowedTools "$ALLOWED_TOOLS" \
+            --disallowedTools Bash
 
       - name: upload report files
         if: ${{ always() && steps.collect.outcome == 'success' }}

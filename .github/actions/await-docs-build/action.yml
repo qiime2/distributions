@@ -1,0 +1,39 @@
+name: 'Await docs build'
+description: >
+  Wait for a doc repo's build-docs workflow run (the RTD direct upload) for a
+  given commit and event, and fail unless it succeeds.
+inputs:
+  repo:
+    description: 'GitHub repository (org/repo) whose build-docs run to wait for'
+    required: true
+  commit:
+    description: 'Head commit SHA of the run'
+    required: true
+  event:
+    description: 'Event that triggered the run (push or pull_request)'
+    required: true
+  workflow:
+    description: 'Workflow file name in the doc repo'
+    required: false
+    default: 'build-docs.yaml'
+outputs:
+  run-url:
+    description: 'URL of the build-docs run that succeeded'
+    value: ${{ steps.await-docs-build.outputs.run-url }}
+
+runs:
+  using: composite
+  steps:
+    - id: 'setup-path'
+      shell: bash
+      run: echo "${{ github.action_path }}/bin/" >> $GITHUB_PATH
+    - id: 'await-docs-build'
+      shell: bash
+      env:
+        PYTHONPATH: "${{ github.action_path }}/../src/"
+        # stream poll progress to the log instead of buffering it
+        PYTHONUNBUFFERED: "1"
+      run: |
+        cat <<EOF | await-docs-build.py
+        ${{ toJSON(inputs) }}
+        EOF

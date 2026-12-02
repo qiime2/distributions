@@ -49,6 +49,17 @@ jobs:
       - name: "create dev-bump/${{ inputs.active-epoch }} branch"
         run: git checkout -b dev-bump/${{ inputs.active-epoch }}
 
+      # Repos with a build-docs workflow build on a GH runner and upload to
+      # RTD (direct upload); the rest are still built by RTD.
+      - name: "detect direct upload"
+        id: upload
+        run: |
+          if [ -f .github/workflows/build-docs.yaml ]; then
+            echo "direct=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "direct=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: "update readthedocs environment file"
         run: |
           EPOCH="${{ inputs.active-epoch }}"
@@ -57,12 +68,14 @@ jobs:
             environment-files/readthedocs.yml
 
       - name: "commit and push branch"
+        id: push
         run: |
           git config user.email "q2d2.noreply@gmail.com"
           git config user.name "q2d2"
           git add environment-files/readthedocs.yml
           git commit -m "DEV: ${{ inputs.active-epoch }} dev bump"
           git push origin dev-bump/${{ inputs.active-epoch }}
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: "open PR against main"
         id: pr
@@ -78,6 +91,7 @@ jobs:
           echo "pr-url=$PR_URL" >> "$GITHUB_OUTPUT"
 
       - name: "wait for ReadTheDocs dev-bump build"
+        if: steps.upload.outputs.direct != 'true'
         env:
           RTD_API_TOKEN: ${{ secrets.RTD_API_TOKEN }}
         run: |
@@ -116,10 +130,35 @@ jobs:
 
           echo "Timed out waiting for RTD build (${{ inputs.rtd-slug }})."; exit 1
 
+      - name: "wait for dev-bump PR build"
+        if: steps.upload.outputs.direct == 'true'
+        uses: qiime2/distributions/.github/actions/await-docs-build@dev
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+        with:
+          repo: ${{ inputs.repo }}
+          commit: ${{ steps.push.outputs.sha }}
+          event: pull_request
+
       - name: "merge PR"
+        id: merge
         env:
           GH_TOKEN: ${{ secrets.BOT_PAT }}
         run: |
           gh pr merge ${{ steps.pr.outputs.pr-url }} \
             --repo ${{ inputs.repo }} \
             --merge
+          SHA=$(gh pr view ${{ steps.pr.outputs.pr-url }} \
+            --repo ${{ inputs.repo }} \
+            --json mergeCommit --jq '.mergeCommit.oid')
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: "wait for latest upload"
+        if: steps.upload.outputs.direct == 'true'
+        uses: qiime2/distributions/.github/actions/await-docs-build@dev
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+        with:
+          repo: ${{ inputs.repo }}
+          commit: ${{ steps.merge.outputs.sha }}
+          event: push

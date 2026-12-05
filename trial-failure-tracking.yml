@@ -13,8 +13,8 @@ entries:
     seen: [2026-11-29]
     weeks_seen: 1
     status: open
-    likely_cause: "unifrac-binaries 1.5.1 -> 1.7 (high)"
-    reports: [1933]
+    likely_cause: "unifrac-binaries 1.5.1 -> 1.7 (medium)"
+    reports: [1933, 1935]
   - id: moshpit-linux-64-not-tested
     kind: not-tested
     distro: moshpit
@@ -27,7 +27,7 @@ entries:
     weeks_seen: 1
     status: open
     likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
-    reports: [1933]
+    reports: [1933, 1935]
   - id: pathogenome-linux-64-not-tested
     kind: not-tested
     distro: pathogenome
@@ -40,4 +40,4 @@ entries:
     weeks_seen: 1
     status: open
     likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
-    reports: [1933]
+    reports: [1933, 1935]

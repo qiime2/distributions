@@ -44,7 +44,7 @@ dependencies:
 - q2-fastp=2027.1.0.dev0
 - q2-feature-table=2027.1.0.dev0+1.g1ca1951
 - q2-fondue=2027.1.0.dev0+2.g2d38e49
-- q2-mag=2027.1.0.dev0+4.g05c49dc
+- q2-mag=2027.1.0.dev0+7.g18f53c0
 - q2-metadata=2027.1.0.dev0
 - q2-mystery-stew=2027.1.0.dev0
 - q2-quality-control=2027.1.0.dev0
@@ -59,7 +59,7 @@ dependencies:
 - r-optparse=1.7.5
 - r-reticulate=1.45.0
 - rachis-cli=2027.1.0.dev0+3.g546881c
-- rachis=2027.1.0.dev0+28.g0b22992
+- rachis=2027.1.0.dev0+35.g4b8320f
 - rescript=2027.1.0.dev0+2.g84a6369
 - rnanorm=2.1.0
 - samtools=1.22.1
@@ -80,4 +80,3 @@ dependencies:
 extras:
   variant_override:
     qiime2_epoch: '2027.1'
-# modified: 2026-12-06

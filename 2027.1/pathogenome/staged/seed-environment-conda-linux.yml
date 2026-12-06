@@ -54,7 +54,7 @@ dependencies:
 - r-optparse=1.7.5
 - r-reticulate=1.45.0
 - rachis-cli=2027.1.0.dev0+3.g546881c
-- rachis=2027.1.0.dev0+28.g0b22992
+- rachis=2027.1.0.dev0+35.g4b8320f
 - rescript=2026.4.0.dev0
 - rgi=6.0.8
 - rnanorm=2.1.0

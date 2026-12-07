@@ -3,18 +3,30 @@
 # .claude/skills/weekly-trial-report/SKILL.md for the schema); hand edits welcome.
 entries:
   - id: qiime2-linux-64-q2-diversity-test_beta_weighted
-    kind: failure
+    kind: flake
     distro: qiime2
     platform: linux-64
     job: test-metapackage / q2-diversity
     signature: "test_beta.py::BetaDiversityTests::test_beta_weighted AssertionError (weighted_unifrac almost-equal to 7 decimals, 0.69144845 vs 0.69144829)"
     first_seen: 2026-11-29
-    last_seen: 2026-11-29
-    seen: [2026-11-29]
+    last_seen: 2026-12-06
+    seen: [2026-11-29, 2026-12-06]
+    weeks_seen: 2
+    status: open
+    likely_cause: "unifrac-binaries 1.5.1 -> 1.7 (low; same numeric mismatch as 2026-11-29 but passed on retry 2026-12-06, so not strictly deterministic)"
+    reports: [1933]
+  - id: qiime2-osx-64-q2-composition-install-environment
+    kind: flake
+    distro: qiime2
+    platform: osx-64
+    job: test-metapackage / q2-composition
+    signature: "install environment: Request timeout downloading Miniforge3-24.3.0-0-MacOSX-x86_64.sh (infrastructure/network)"
+    first_seen: 2026-12-06
+    last_seen: 2026-12-06
+    seen: [2026-12-06]
     weeks_seen: 1
     status: open
-    likely_cause: "unifrac-binaries 1.5.1 -> 1.7 (high)"
-    reports: [1933]
+    likely_cause: "runner network timeout fetching Miniforge installer (medium)"
   - id: moshpit-linux-64-not-tested
     kind: not-tested
     distro: moshpit
@@ -25,7 +37,8 @@ entries:
     last_seen: 2026-11-29
     seen: [2026-11-29]
     weeks_seen: 1
-    status: open
+    status: resolved
+    resolved: 2026-12-06
     likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
     reports: [1933]
   - id: pathogenome-linux-64-not-tested
@@ -38,6 +51,7 @@ entries:
     last_seen: 2026-11-29
     seen: [2026-11-29]
     weeks_seen: 1
-    status: open
+    status: resolved
+    resolved: 2026-12-06
     likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
     reports: [1933]

@@ -47,8 +47,6 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - repo: qiime2/moving-pictures-tutorial
-            rtd-slug: moving-pictures-tutorial
           - repo: qiime2/gut-to-soil-tutorial
             rtd-slug: gut-to-soil-tutorial
           - repo: qiime2/cancer-intervention-tutorial

@@ -60,7 +60,7 @@ jobs:
     needs: [setup, gen-2]
     uses: qiime2/distributions/.github/workflows/lib-bump-docs.yaml@dev
     with:
-      repo: qiime2/amplicon-docs
+      repo: qiime2/docs.qiime2.org
       rtd-slug: amplicon-docs
       active-epoch: ${{ needs.setup.outputs.active-epoch }}
     secrets: inherit

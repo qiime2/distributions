@@ -12,8 +12,12 @@ ENV XDG_CONFIG_HOME=/home/qiime2
 RUN mkdir /home/qiime2
 WORKDIR /home/qiime2
 
+# the workshop container how-to mounts a data volume here; creating the
+# directory in the image lets a new volume inherit the permissions set below
+RUN mkdir /home/qiime2/data
+
+# activating also turns on tab completion: rachis-cli's conda activation hook sources tab-rachis
 RUN echo "source activate rachis-${DISTRO}-${EPOCH}" >> $HOME/.bashrc
-RUN echo "source tab-qiime" >> $HOME/.bashrc
 
 # Important: let any UID modify these directories so that
 # `docker run -u UID:GID` works

@@ -47,10 +47,10 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - repo: qiime2/moving-pictures-tutorial
-            rtd-slug: moving-pictures-tutorial
           - repo: qiime2/gut-to-soil-tutorial
             rtd-slug: gut-to-soil-tutorial
+          - repo: qiime2/cancer-intervention-tutorial
+            rtd-slug: cancer-intervention-tutorial
     uses: qiime2/distributions/.github/workflows/lib-release-docs.yaml@dev
     with:
       repo: ${{ matrix.repo }}
@@ -63,7 +63,7 @@ jobs:
     needs: [setup, gen-2]
     uses: qiime2/distributions/.github/workflows/lib-release-docs.yaml@dev
     with:
-      repo: qiime2/amplicon-docs
+      repo: qiime2/docs.qiime2.org
       rtd-slug: amplicon-docs
       active-epoch: ${{ needs.setup.outputs.active-epoch }}
     secrets: inherit

@@ -1,8 +1,8 @@
 {
   "name": "rachis-distributions",
   "displayName": "rachis distributions",
-  "description": "Run rachis paired trials in qiime2/distributions: add, update or remove an external dependency, or test plugin PRs distro-wide",
-  "version": "1.0.0",
+  "description": "Run rachis paired trials in qiime2/distributions: add, update or remove an external dependency, add a plugin to a distro, or test plugin PRs distro-wide",
+  "version": "1.1.0",
   "author": {
     "name": "Liz Gehret"
   },

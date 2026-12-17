@@ -1,6 +1,6 @@
 ---
 name: paired-trials
-description: Run rachis paired trials in qiime2/distributions, either to add, update or remove an external dependency (paired Language- trials or seed-only Prepare- trials, local solve, fixes, Prepare- PRs, cleanup), or to test one or more plugin PRs distro-wide with test-only Language- trials and no dependency changes.
+description: Run rachis paired trials in qiime2/distributions, either to add, update or remove an external dependency or add a plugin (new or already in other distros) to an existing distro (paired Language- trials or seed-only Prepare- trials, local solve, fixes, Prepare- PRs, cleanup), or to test one or more plugin PRs distro-wide with test-only Language- trials and no dependency changes.
 ---
 
 # rachis paired trials
@@ -11,7 +11,7 @@ There are two modes. Ask which one at the start (step 0), record it in the track
 
 | Mode | When | Trials | Ends with |
 |---|---|---|---|
-| **dependency** | adding, updating or removing an external dependency (with or without plugin changes) | Language- trials for paired rows; seed-only Prepare- trials for rows with no paired plugin | Prepare- PRs merged into dev |
+| **dependency** | adding, updating or removing an external dependency (with or without plugin changes), or adding a plugin (new or already in other distros) to an existing distro | Language- trials for paired rows; seed-only Prepare- trials for rows with no paired plugin | Prepare- PRs merged into dev |
 | **test** | testing one or more plugin PRs distro-wide, with no dependency changes | test-only Language- trials, triggered by a comment in each seed file | trial PRs closed; the plugin PRs merge through their own review |
 
 Source procedure: rachis-org/roadmap, "Updating External Dependencies within the rachis Ecosystem". Term definitions (`<paired-description>`, `<platform>`, `<distro>`, `<os>`) are in the glossary: https://github.com/rachis-org/roadmap/blob/main/shared/procedures/dev_release_cycle_structure.md#glossary
@@ -21,6 +21,7 @@ Source procedure: rachis-org/roadmap, "Updating External Dependencies within the
 Read a reference file only when a step points you to it:
 
 - `references/dependency-update.md`: dependency mode: affected distros and row types, the local solve (step 2), seed-file edits, seed-only Prepare- branches, Prepare- PRs (step 8).
+- `references/add-plugin.md`: dependency mode, adding a plugin to a distro: order of operations, plugin readiness, the primary distro check, the `data.yaml` PR, the placeholder seed pin, the plugin's ci-dev PR.
 - `references/test-trial.md`: test mode: choosing distros, combining several PRs, the trigger comment, handling failures, what not to merge.
 - `references/linux-64-docker.md`: any step that needs linux-64 on the developer's Mac.
 - `references/ci-failures.md`: reading trial failures, unrelated blockers, failures that don't reproduce locally, re-runs versus fresh runs.
@@ -60,6 +61,8 @@ Ask which mode this is (table above). Then collect, for both modes:
 - The working directory where they'll save the files you give them and download CI artifacts. Every file you create is named with `<paired-description>` so cleanup can find it.
 - If any linux-64 work may run in Docker on their Mac: the directory that holds their repository clones and the working directory (`<repositories-dir>`, mounted into the container at `/work`).
 
+In dependency mode, ask whether this adds a plugin to an existing distro, either a new one (not yet in `data.yaml`) or one already in other distros. If so, read `references/add-plugin.md` now and follow its order of operations; record it in the tracker.
+
 Then read the mode's reference file for the rest of intake: which distros and platforms, which rows, and the local test target (dependency mode only).
 
 Derive `active_epoch` from `data.yaml`. **Platforms per distro** come from the `rachis-<distro>-<platform>-conda.yml` filenames in its `passed/` directory. **Seed file per row:** `linux-64` → `seed-environment-conda-linux.yml`; `osx-64` and `osx-arm64` → `seed-environment-conda-osx.yml`. Keep only distros that have an `<active_epoch>/<distro>/passed/` directory (`data.yaml` also lists a `test` distro, which has none).
@@ -77,6 +80,8 @@ The plugin-side branch in each paired plugin repo is `Language-<paired-descripti
 ## Step 1: Paired plugin branches
 
 Skip this step for a seed-only change set (dependency mode, no plugin changes).
+
+**Adding a plugin:** first do "Step 1" in `references/add-plugin.md` (readiness checks and the `data.yaml` PR). The plugin being added gets no `Language-` branch; only other plugins with paired changes go through the commands below.
 
 **Dependency mode:** check each feature-branch diff first. If it adds anything to a conda recipe, the dependency must be templated (`new-dependency {{ new_dependency }}`) so the version is only ever set in each distro's seed environment. Flag any un-templated additions before going further.
 
@@ -124,7 +129,7 @@ Before giving the developer a script, run it yourself against a local copy (a ba
 
 Tell the developer what to look for at each pause:
 - `git status`: they're on the right branch, and only that one seed file is modified.
-- `git diff`: only the intended lines changed (the mode's reference file says which), every edit is under `<active_epoch>/<distro>/passed/`, and there are no rachis plugin or channel changes.
+- `git diff`: only the intended lines changed (the mode's reference file says which), every edit is under `<active_epoch>/<distro>/passed/`, and there are no rachis plugin or channel changes (except the placeholder pin of a plugin being added, see `references/add-plugin.md`).
 
 **CHECKPOINT 3:** The developer pastes the summary table. For each PR, confirm read-only: the diff matches what you generated, the branch name's `<paired-description>` is byte-identical to the plugin branch's for Language- rows and to the tracker's slug otherwise (string compare, don't eyeball), and CI has started (the developer can paste `gh run list --repo qiime2/distributions --branch '<branch>' --limit 3 --json workflowName,status,conclusion,createdAt,databaseId`). Update the tracker. Regenerate and rerun any skipped rows before moving on.
 
@@ -201,7 +206,7 @@ To wait for runs, `gh run watch <id> --repo qiime2/distributions --exit-status` 
 
 ## Step 8: Prepare- PRs
 
-**Dependency mode only.** Follow `references/dependency-update.md`, "Step 8".
+**Dependency mode only.** Follow `references/dependency-update.md`, "Step 8". When adding a plugin, also follow "Step 8" in `references/add-plugin.md` (the `data.yaml` PR merges first; the ci-dev PR, if any, only after every trial has passed).
 
 ## Step 9: Cleanup
 

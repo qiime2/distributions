@@ -4,7 +4,7 @@ Claude skills for maintaining rachis distributions in `qiime2/distributions`.
 
 | Skill | Run as | Use it to |
 |-------|--------|-----------|
-| `paired-trials` | `/rachis-distributions:paired-trials` | Add, update or remove an external dependency across distros (paired `Language-` trials → fixes → `Prepare-` PRs → cleanup), or test one or more plugin PRs distro-wide with test-only `Language-` trials |
+| `paired-trials` | `/rachis-distributions:paired-trials` | Add, update or remove an external dependency across distros, or add a plugin to an existing distro (paired `Language-` trials → fixes → `Prepare-` PRs → cleanup), or test one or more plugin PRs distro-wide with test-only `Language-` trials |
 
 You can also just describe the task (for example, "update unifrac-binaries to 1.7 across the distros"), and Claude loads the skill on its own.
 

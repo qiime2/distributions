@@ -64,9 +64,12 @@ jobs:
 
           # the project's domain, which may be a custom one (e.g. docs.qiime2.org):
           # https://<domain>/<lang>/<default version>/ -> https://<domain>/<lang>
+          # a project with no versions yet has only https://<domain>/ there, which is
+          # read as https://<domain>/en/latest/
           docs_url=$(curl -sSf "https://app.readthedocs.org/api/v3/projects/${RTD_SLUG}/" \
             | jq -r '.urls.documentation')
-          site=$(echo "$docs_url" | sed -E 's#/[^/]+/?$##')
+          site=$(echo "$docs_url" \
+            | sed -E -e 's#^(https?://[^/]+)/?$#\1/en/latest/#' -e 's#/[^/]+/?$##')
           echo "serving from: ${site}"
 
           # label, version-name, url, upload, [version-type], [commit]

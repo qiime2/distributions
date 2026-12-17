@@ -205,8 +205,8 @@ packages:
 
 - name: q2-vizard
   repo: qiime2/q2-vizard
-  distros: [qiime2, qiime2-arm, moshpit, pathogenome]
-  primary_distro: qiime2
+  distros: [tiny, qiime2, qiime2-arm, moshpit, pathogenome]
+  primary_distro: tiny
 
 - name: q2-vsearch
   repo: qiime2/q2-vsearch

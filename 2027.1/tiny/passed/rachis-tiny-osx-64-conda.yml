@@ -80,13 +80,15 @@ dependencies:
 - joblib=1.6.0
 - jsonschema=4.26.0
 - jsonschema-specifications=2025.9.1
-- krb5=1.22.3
+- krb5=1.22.5
 - ld64=956.6
 - ld64_osx-64=956.6
 - lerc=4.3.0
 - libaec=1.1.8
 - libasprintf=0.25.1
 - libblas=3.11.0
+- libbrotlicommon=1.2.1
+- libbrotlidec=1.2.1
 - libcblas=3.11.0
 - libclang-cpp23.1=23.1.6
 - libclang13=23.1.6
@@ -112,7 +114,7 @@ dependencies:
 - libharfbuzz-devel=15.0.0
 - libiconv=1.18
 - libintl=0.25.1
-- libjpeg-turbo=3.2.1
+- libjpeg-turbo=3.2.2
 - liblapack=3.11.0
 - liblapacke=3.11.0
 - libllvm23=23.1.6
@@ -157,8 +159,8 @@ dependencies:
 - openssl=3.6.5
 - packaging=26.4
 - pandas=2.3.3
-- pandera=0.34.1
-- pandera-base=0.34.1
+- pandera=0.37.0
+- pandera-base=0.37.0
 - pango=1.58.2
 - parsl=2026.2.23
 - patsy=1.0.3
@@ -166,7 +168,7 @@ dependencies:
 - petl=1.8.2
 - pip=26.3.1
 - pixman=0.46.4
-- platformdirs=4.15.1
+- platformdirs=4.16.0
 - pluggy=1.7.0
 - psutil=7.2.2
 - pydantic=2.14.4
@@ -187,7 +189,7 @@ dependencies:
 - q2-metadata=2027.1.0.dev0
 - q2-mystery-stew=2027.1.0.dev0
 - q2-types=2027.1.0.dev0+7.g6372059
-- q2-vizard=2027.1.0.dev0
+- q2-vizard=2027.1.0.dev0+1.g66e4e2b
 - q2templates=2027.1.0.dev0
 - qiime2=2027.1.0.dev0
 - r-base=4.5.3
@@ -204,7 +206,7 @@ dependencies:
 - r-rprojroot=2.1.2
 - r-withr=3.0.3
 - rachis=2027.1.0.dev0+38.g5b1747c
-- rachis-cli=2027.1.0.dev0+3.g546881c
+- rachis-cli=2027.1.0.dev0+6.gae62f07
 - readline=8.3
 - referencing=0.37.0
 - requests=2.34.2
@@ -237,7 +239,7 @@ dependencies:
 - tomlkit=0.15.3
 - truststore=0.10.5
 - typeguard=4.7.0
-- typer=0.29.3
+- typer=0.29.5
 - typing-extensions=4.16.0
 - typing-inspection=0.4.5
 - typing_extensions=4.16.0

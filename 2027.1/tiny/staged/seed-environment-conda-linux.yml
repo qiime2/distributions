@@ -19,12 +19,12 @@ dependencies:
 - q2-metadata=2027.1.0.dev0
 - q2-mystery-stew=2027.1.0.dev0
 - q2-types=2027.1.0.dev0+7.g6372059
-- q2-vizard=2027.1.0.dev0
+- q2-vizard=2027.1.0.dev0+1.g66e4e2b
 - q2templates=2027.1.0.dev0
 - qiime2=2027.1.0.dev0
 - r-base=4.5.2
 - r-reticulate=1.45.0
-- rachis-cli=2027.1.0.dev0+3.g546881c
+- rachis-cli=2027.1.0.dev0+6.gae62f07
 - rachis=2027.1.0.dev0+38.g5b1747c
 - rnanorm=2.1.0
 - scikit-bio=0.7.2

@@ -44,23 +44,23 @@ dependencies:
 - q2-fastp=2027.1.0.dev0
 - q2-feature-table=2027.1.0.dev0+1.g1ca1951
 - q2-fondue=2027.1.0.dev0+2.g2d38e49
-- q2-mag=2027.1.0.dev0+7.g18f53c0
+- q2-mag=2027.1.0.dev0+9.g8dd4a8b
 - q2-metadata=2027.1.0.dev0
 - q2-mystery-stew=2027.1.0.dev0
 - q2-quality-control=2027.1.0.dev0
-- q2-sapienns=2027.1.0.dev0
+- q2-sapienns=2027.1.0.dev0+1.g718a837
 - q2-sourmash=2027.1.0.dev0
 - q2-taxa=2027.1.0.dev0
-- q2-types=2027.1.0.dev0+2.g2f06934
-- q2-vizard=2027.1.0.dev0
+- q2-types=2027.1.0.dev0+7.g6372059
+- q2-vizard=2027.1.0.dev0+1.g66e4e2b
 - q2templates=2027.1.0.dev0
 - qiime2=2027.1.0.dev0
 - r-base=4.4.2
 - r-optparse=1.7.5
 - r-reticulate=1.45.0
-- rachis-cli=2027.1.0.dev0+3.g546881c
-- rachis=2027.1.0.dev0+35.g4b8320f
-- rescript=2027.1.0.dev0+2.g84a6369
+- rachis-cli=2027.1.0.dev0+6.gae62f07
+- rachis=2027.1.0.dev0+38.g5b1747c
+- rescript=2027.1.0.dev0+3.g9a16cdf
 - rnanorm=2.1.0
 - samtools=1.22.1
 - scikit-bio=0.7.2
@@ -80,4 +80,3 @@ dependencies:
 extras:
   variant_override:
     qiime2_epoch: '2027.1'
-# modified: 2026-12-20

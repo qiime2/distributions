@@ -2,6 +2,30 @@
 # Maintained by the weekly-trial-report workflow (see
 # .claude/skills/weekly-trial-report/SKILL.md for the schema); hand edits welcome.
 entries:
+  - id: qiime2-osx-64-rebuild-5-q2-longitudinal-setup-build-environment
+    kind: flake
+    distro: qiime2
+    platform: osx-64
+    job: rebuild-5 / qiime2/q2-longitudinal
+    signature: "Set up build environment step failed (exit code 1; log excerpt shows only conda config dump, error not captured); passed on retry"
+    first_seen: 2026-12-20
+    last_seen: 2026-12-20
+    seen: [2026-12-20]
+    weeks_seen: 1
+    status: open
+    likely_cause: "unknown (low): failure in environment setup step, passed on automatic retry; excerpt does not show the error"
+  - id: qiime2-osx-64-q2-feature-table-test_usage_examples-network
+    kind: flake
+    distro: qiime2
+    platform: osx-64
+    job: test-metapackage / q2-feature-table
+    signature: "TestUsageExample.test_usage_examples (filter_to_skin) ValueError: Could not obtain URL https://data.qiime2.org/usage-examples/moving-pictures/sample-metadata.tsv (urlopen Errno 54 Connection reset by peer)"
+    first_seen: 2026-12-20
+    last_seen: 2026-12-20
+    seen: [2026-12-20]
+    weeks_seen: 1
+    status: open
+    likely_cause: "network connection reset fetching test data from data.qiime2.org (infrastructure, medium)"
   - id: qiime2-linux-64-q2-diversity-test_beta_weighted
     kind: failure
     distro: qiime2
@@ -12,7 +36,8 @@ entries:
     last_seen: 2026-12-13
     seen: [2026-11-29, 2026-12-06, 2026-12-13]
     weeks_seen: 3
-    status: open
+    status: resolved
+    resolved: 2026-12-20
     likely_cause: "unknown (low): identical ~1.6e-7 numeric mismatch in ssu weighted_unnormalized on 3 weeks, failed all 3 attempts on 2026-12-13 but passed on retry 2026-12-06; no unifrac-related package changed in comparison A or B"
     reports: [1933, 1965]
   - id: moshpit-linux-64-not-tested-2026-12-13
@@ -25,7 +50,8 @@ entries:
     last_seen: 2026-12-13
     seen: [2026-12-13]
     weeks_seen: 1
-    status: open
+    status: resolved
+    resolved: 2026-12-20
     likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
     reports: [1965]
   - id: pathogenome-linux-64-not-tested-2026-12-13
@@ -38,7 +64,8 @@ entries:
     last_seen: 2026-12-13
     seen: [2026-12-13]
     weeks_seen: 1
-    status: open
+    status: resolved
+    resolved: 2026-12-20
     likely_cause: "blocked by qiime2 linux-64 test_beta_weighted failure"
     reports: [1965]
   - id: qiime2-osx-64-q2-composition-install-environment

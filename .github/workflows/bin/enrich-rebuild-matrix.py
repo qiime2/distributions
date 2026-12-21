@@ -17,7 +17,7 @@ REMOTE_CHANNEL_BASE = 'https://packages.qiime2.org/qiime2'
 # `Language-{platform_label}-{name}/{distro}`; the matching branch in a
 # package repo may be platform-specific or shared across platforms.
 LANGUAGE_PLATFORM_PREFIX = re.compile(
-    r'^Language-(?:linux-64|osx-64|osx-arm64)-'
+    r'^Language-(?:linux-64|linux-aarch64|osx-64|osx-arm64)-'
 )
 
 

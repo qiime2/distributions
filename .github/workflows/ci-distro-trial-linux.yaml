@@ -12,7 +12,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  trial:
+  route:
+    runs-on: ubuntu-latest
+    outputs:
+      run-linux-intel: ${{ steps.route.outputs.run-linux-intel }}
+      run-linux-arm: ${{ steps.route.outputs.run-linux-arm }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ startsWith(github.head_ref, 'Release-') }}
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - id: route
+        name: 'Determine linux routing'
+        shell: bash
+        run: |
+          head_ref='${{ github.head_ref }}'
+          run_linux_intel=true
+          run_linux_arm=false
+
+          if [[ "$head_ref" == Prepare-linux-aarch64-* ]] || [[ "$head_ref" == Language-linux-aarch64-* ]]; then
+            run_linux_intel=false
+            run_linux_arm=true
+          fi
+
+          if [[ "$head_ref" == Release-* ]]; then
+            git fetch origin '${{ github.base_ref }}'
+
+            mapfile -t changed_paths < <(
+              git diff --name-only FETCH_HEAD...HEAD | \
+                grep -E '^[0-9]{4}\.[0-9]+/[^/]+/(passed|released)/seed-environment-conda-linux\.yml$' || true
+            )
+
+            if [[ ${#changed_paths[@]} -eq 0 ]]; then
+              echo "::error::Could not determine the distro for release branch '$head_ref' from changed linux seed environment files."
+              exit 1
+            fi
+
+            IFS='/' read -r epoch distro _ <<< "${changed_paths[0]}"
+
+            for path in "${changed_paths[@]}"; do
+              IFS='/' read -r path_epoch path_distro _ <<< "$path"
+              if [[ "$path_epoch" != "$epoch" || "$path_distro" != "$distro" ]]; then
+                echo "::error::Release branch '$head_ref' changed multiple distro/epoch linux seed environment files: ${changed_paths[*]}"
+                exit 1
+              fi
+            done
+
+            if [[ -f "$epoch/$distro/passed/rachis-$distro-linux-aarch64-conda.yml" ]]; then
+              run_linux_arm=true
+            fi
+
+            echo "Release branch '$head_ref' targets $epoch/$distro."
+          fi
+
+          echo "run-linux-intel=$run_linux_intel" >> "$GITHUB_OUTPUT"
+          echo "run-linux-arm=$run_linux_arm" >> "$GITHUB_OUTPUT"
+          echo "linux routing: linux-64=$run_linux_intel linux-aarch64=$run_linux_arm"
+
+  linux-intel:
+    needs: [route]
+    if: ${{ needs.route.outputs.run-linux-intel == 'true' }}
     uses: ./.github/workflows/ci-distro-trial-platform.yaml
     secrets: inherit
     with:
@@ -21,3 +82,16 @@ jobs:
       runner_label: ubuntu-latest
       seed_environment_file: seed-environment-conda-linux.yml
       pr_ref: ${{ github.head_ref }}
+
+  linux-arm:
+    needs: [route]
+    if: ${{ needs.route.outputs.run-linux-arm == 'true' }}
+    uses: ./.github/workflows/ci-distro-trial-platform.yaml
+    secrets: inherit
+    with:
+      platform_label: linux-aarch64
+      target_subdirs: '["linux-aarch64", "noarch"]'
+      runner_label: ubuntu-24.04-arm
+      seed_environment_file: seed-environment-conda-linux.yml
+      pr_ref: ${{ github.head_ref }}
+      conda_subdir_env: linux-aarch64

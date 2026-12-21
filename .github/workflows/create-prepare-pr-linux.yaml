@@ -9,6 +9,11 @@ on:
         required: false
         type: boolean
         default: false
+      platforms:
+        description: 'JSON list of linux platform labels to prepare (linux-64, linux-aarch64)'
+        required: false
+        type: string
+        default: '["linux-64"]'
   workflow_dispatch:
     inputs:
       distro:
@@ -18,14 +23,31 @@ on:
         required: false
         type: boolean
         default: false
+      platforms:
+        description: 'JSON list of linux platform labels to prepare (linux-64, linux-aarch64)'
+        required: false
+        type: string
+        default: '["linux-64"]'
 
 jobs:
-  create-prepare-pr:
+  linux-intel:
+    if: ${{ contains(fromJSON(inputs.platforms), 'linux-64') }}
     uses: ./.github/workflows/create-prepare-pr-platform.yaml
     secrets: inherit
     with:
       distro: ${{ inputs.distro }}
       platform_label: linux-64
+      seed_environment_file: seed-environment-conda-linux.yml
+      trial_workflow_name: ci-distro-trial-linux
+      draft: ${{ inputs.draft }}
+
+  linux-arm:
+    if: ${{ contains(fromJSON(inputs.platforms), 'linux-aarch64') }}
+    uses: ./.github/workflows/create-prepare-pr-platform.yaml
+    secrets: inherit
+    with:
+      distro: ${{ inputs.distro }}
+      platform_label: linux-aarch64
       seed_environment_file: seed-environment-conda-linux.yml
       trial_workflow_name: ci-distro-trial-linux
       draft: ${{ inputs.draft }}

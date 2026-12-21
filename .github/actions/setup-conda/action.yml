@@ -25,6 +25,6 @@ runs:
       uses: qiime2-cutlery/setup-miniconda@v3
       with:
         activate-environment: ''
-        architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+        architecture: ${{ runner.arch == 'ARM64' && (runner.os == 'Linux' && 'aarch64' || 'arm64') || 'x64' }}
         auto-activate-base: true
         miniforge-version: '24.3.0-0'

@@ -103,7 +103,7 @@ jobs:
     with:
       platform_label: osx-arm64
       target_subdirs: '["osx-arm64", "noarch"]'
-      runner_label: macos-15
+      runner_label: macos-26
       seed_environment_file: seed-environment-conda-osx.yml
       pr_ref: ${{ github.head_ref }}
       conda_subdir_env: osx-arm64

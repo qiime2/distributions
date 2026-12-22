@@ -54,7 +54,7 @@ def main(epoch, distro):
         seed_env_fp = 'seed-environment-conda-osx.yml'
         staged_seed_env = os.path.join(staged_dir, seed_env_fp)
         add_platform(
-            matrix_entries, detected_platforms, 'osx-arm64', 'macos-15',
+            matrix_entries, detected_platforms, 'osx-arm64', 'macos-26',
             seed_env_fp, 'osx-arm64', False, staged_seed_env)
 
     # env file not found

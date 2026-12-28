@@ -2,6 +2,44 @@
 # Maintained by the weekly-trial-report workflow (see
 # .claude/skills/weekly-trial-report/SKILL.md for the schema); hand edits welcome.
 entries:
+  - id: tiny-osx-arm64-rebuild-4-finalize-generation
+    kind: failure
+    distro: tiny
+    platform: osx-arm64
+    job: rebuild-4 / Finalize generation
+    signature: "Finalize generation: 'Not every build job succeeded (run_matrix: abandoned)'; attempt 1 failed same way in rebuild-3; underlying build job not captured in bundle"
+    first_seen: 2026-12-27
+    last_seen: 2026-12-27
+    seen: [2026-12-27]
+    weeks_seen: 1
+    status: open
+    likely_cause: "unknown: an upstream build job in the generation was cancelled/failed; log excerpt shows only the aggregate check"
+    reports: [2003]
+  - id: qiime2-osx-64-not-tested-2026-12-27
+    kind: not-tested
+    distro: qiime2
+    platform: osx-64
+    job: cron chain (blocked by tiny)
+    signature: "skipped-in-cron: blocked by tiny failing in cron-prepare-osx"
+    first_seen: 2026-12-27
+    last_seen: 2026-12-27
+    seen: [2026-12-27]
+    weeks_seen: 1
+    status: open
+    likely_cause: "blocked by tiny osx-arm64 rebuild-4 Finalize generation failure"
+    reports: [2003]
+  - id: moshpit-linux-64-prepare-find-distro-packages
+    kind: flake
+    distro: moshpit
+    platform: linux-64
+    job: prepare / prepare
+    signature: "Run ./.github/actions/find-distro-packages step failed (exit code 1; log excerpt shows only conda config dump, error not captured); passed on retry"
+    first_seen: 2026-12-27
+    last_seen: 2026-12-27
+    seen: [2026-12-27]
+    weeks_seen: 1
+    status: open
+    likely_cause: "unknown (low): failure in prepare step, passed on automatic retry; excerpt does not show the error"
   - id: qiime2-osx-64-rebuild-5-q2-longitudinal-setup-build-environment
     kind: flake
     distro: qiime2
